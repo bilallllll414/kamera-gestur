@@ -1,0 +1,614 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELOX AI HAND VOICE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080d18;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header {
+    padding: 22px;
+    border-bottom: 1px solid #26334a;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: 900;
+    color: #4b91ff;
+}
+
+.sub {
+    color: #8292aa;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    padding: 18px;
+}
+
+.panel {
+    background: #111a2b;
+    border: 1px solid #25344d;
+    border-radius: 17px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.camera-stage {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #030711;
+    border-radius: 13px;
+    transition: filter .25s ease;
+}
+
+.camera-stage.blur {
+    filter: blur(14px);
+}
+
+video, canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+#status {
+    font-size: 14px;
+    color: #4b91ff;
+    font-weight: bold;
+}
+
+.result {
+    margin-top: 15px;
+    background: #0b1423;
+    padding: 17px;
+    border-radius: 12px;
+}
+
+.result small {
+    color: #8595ad;
+}
+
+#gesture {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+#voiceText {
+    color: #8da6c9;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+button {
+    flex: 1;
+    border: 0;
+    border-radius: 10px;
+    padding: 15px 8px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.start {
+    background: #2678ff;
+    color: white;
+}
+
+.stop {
+    background: #26354c;
+    color: white;
+}
+
+.info {
+    color: #91a0b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.gestures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.gesture-item {
+    background: #0b1423;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 13px;
+}
+
+.gesture-item b {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 19px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">VELOX AI</div>
+    <div class="sub">HAND MOVEMENT DETECTION SYSTEM</div>
+</header>
+
+<div class="container">
+
+    <div class="panel">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+            <b>LIVE CAMERA</b>
+            <span id="status">● OFFLINE</span>
+        </div>
+
+        <div class="camera-stage" id="cameraStage">
+            <video id="video" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="buttons">
+            <button class="start" id="startBtn">
+                ▶ MULAI KAMERA
+            </button>
+            <button class="stop" id="stopBtn">
+                ■ BERHENTI
+            </button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <small style="color:#8495ae">GESTURE DETECTED</small>
+
+        <div class="result">
+            <small>Gerakan tangan:</small>
+            <div id="gesture">Belum terdeteksi</div>
+            <div id="voiceText">Menunggu gerakan tangan...</div>
+        </div>
+
+        <div style="margin-top:15px">
+            <small style="color:#8595ad">EFEK KAMERA</small>
+            <h3 id="effectStatus">NORMAL</h3>
+        </div>
+    </div>
+
+    <div class="panel">
+        <b>GESTURE CONTROL</b>
+
+        <div class="gestures" style="margin-top:13px">
+            <div class="gesture-item">
+                <b>✌️</b>
+                Peace Sign
+                <div style="color:#4b91ff">BLUR CAMERA</div>
+            </div>
+
+            <div class="gesture-item">
+                <b>✋</b>
+                Open Palm
+                <div style="color:#4b91ff">BLUR OFF</div>
+            </div>
+
+            <div class="gesture-item">
+                <b>✊</b>
+                Fist
+                <div style="color:#4b91ff">AI VOICE</div>
+            </div>
+
+            <div class="gesture-item">
+                <b>☝️</b>
+                One Finger
+                <div style="color:#4b91ff">AI VOICE</div>
+            </div>
+
+            <div class="gesture-item">
+                <b>👍</b>
+                Thumbs Up
+                <div style="color:#4b91ff">AI VOICE</div>
+            </div>
+
+            <div class="gesture-item">
+                <b>🤘</b>
+                Rock Sign
+                <div style="color:#4b91ff">AI VOICE</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <b>PENGATURAN SUARA</b>
+        <p class="info">Kecepatan suara AI</p>
+        <input id="speed" type="range"
+        min="0.7" max="1.5" step="0.1" value="1"
+        style="width:100%">
+
+        <p class="info">
+            Suara menggunakan Text-to-Speech bawaan browser.
+        </p>
+    </div>
+
+    <p class="info" id="message">
+        Pastikan browser mendapatkan izin kamera dan koneksi internet
+        tersedia untuk memuat model deteksi tangan.
+    </p>
+
+</div>
+
+<footer>
+    VELOX AI HAND VOICE · REAL TIME DETECTION
+</footer>
+
+<script type="module">
+
+import {
+    FilesetResolver,
+    HandLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const stage = document.getElementById("cameraStage");
+const status = document.getElementById("status");
+const gestureText = document.getElementById("gesture");
+const voiceText = document.getElementById("voiceText");
+const effectStatus = document.getElementById("effectStatus");
+const message = document.getElementById("message");
+
+let detector = null;
+let stream = null;
+let running = false;
+let lastGesture = "";
+let lastSpeak = 0;
+let lastFrame = -1;
+
+const connections = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],
+    [0,17]
+];
+
+function speak(text) {
+    if (!("speechSynthesis" in window)) {
+        voiceText.textContent = "TTS tidak didukung browser";
+        return;
+    }
+
+    speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "id-ID";
+    utterance.rate = Number(document.getElementById("speed").value);
+    utterance.pitch = 1;
+    utterance.volume = 1;
+
+    speechSynthesis.speak(utterance);
+    voiceText.textContent = "🔊 " + text;
+}
+
+function fingerStates(lm, handedness) {
+
+    const thumb =
+        handedness === "Right"
+        ? lm[4].x < lm[3].x
+        : lm[4].x > lm[3].x;
+
+    return [
+        thumb,
+        lm[8].y < lm[6].y,
+        lm[12].y < lm[10].y,
+        lm[16].y < lm[14].y,
+        lm[20].y < lm[18].y
+    ];
+}
+
+function recognize(f) {
+
+    const [t,i,m,r,p] = f;
+    const count = f.filter(Boolean).length;
+
+    if (i && m && !r && !p) {
+        return {
+            name: "✌️ PEACE SIGN",
+            speech: "Peace sign terdeteksi. Kamera menjadi blur.",
+            blur: true
+        };
+    }
+
+    if (count === 5) {
+        return {
+            name: "✋ OPEN PALM",
+            speech: "Telapak tangan terbuka. Blur dimatikan.",
+            blur: false
+        };
+    }
+
+    if (count === 0) {
+        return {
+            name: "✊ FIST",
+            speech: "Tangan sedang mengepal.",
+            blur: null
+        };
+    }
+
+    if (i && !m && !r && !p) {
+        return {
+            name: "☝️ ONE FINGER",
+            speech: "Satu jari terangkat.",
+            blur: null
+        };
+    }
+
+    if (t && !i && !m && !r && !p) {
+        return {
+            name: "👍 THUMBS UP",
+            speech: "Jempol bagus!",
+            blur: null
+        };
+    }
+
+    if (i && p && !m && !r) {
+        return {
+            name: "🤘 ROCK SIGN",
+            speech: "Rock and roll!",
+            blur: null
+        };
+    }
+
+    return {
+        name: count + " FINGERS",
+        speech: count + " jari terdeteksi.",
+        blur: null
+    };
+}
+
+function drawHand(lm) {
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#37a0ff";
+
+    for (const [a,b] of connections) {
+
+        ctx.beginPath();
+        ctx.moveTo(
+            lm[a].x * canvas.width,
+            lm[a].y * canvas.height
+        );
+
+        ctx.lineTo(
+            lm[b].x * canvas.width,
+            lm[b].y * canvas.height
+        );
+
+        ctx.stroke();
+    }
+
+    for (const point of lm) {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            point.x * canvas.width,
+            point.y * canvas.height,
+            5,0,Math.PI*2
+        );
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = "#2585ff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+    }
+}
+
+async function loadAI() {
+
+    message.textContent = "Memuat AI Hand Detection...";
+
+    const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+
+    detector = await HandLandmarker.createFromOptions(
+        vision,
+        {
+            baseOptions: {
+                modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+            },
+
+            runningMode: "VIDEO",
+            numHands: 1,
+
+            minHandDetectionConfidence: 0.6,
+            minHandPresenceConfidence: 0.6,
+            minTrackingConfidence: 0.6
+        }
+    );
+
+    message.textContent = "AI siap digunakan.";
+}
+
+function processFrame() {
+
+    if (!running) return;
+
+    if (video.readyState >= 2 && video.currentTime !== lastFrame) {
+
+        lastFrame = video.currentTime;
+
+        const result = detector.detectForVideo(
+            video,
+            performance.now()
+        );
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        if (result.landmarks && result.landmarks.length > 0) {
+
+            const lm = result.landmarks[0];
+
+            drawHand(lm);
+
+            const handedness =
+                result.handedness?.[0]?.[0]?.categoryName || "Right";
+
+            const fingers = fingerStates(lm, handedness);
+            const detected = recognize(fingers);
+
+            gestureText.textContent = detected.name;
+
+            if (detected.blur !== null) {
+                stage.classList.toggle("blur", detected.blur);
+
+                effectStatus.textContent =
+                    detected.blur ? "BLUR AKTIF" : "NORMAL";
+            }
+
+            const now = Date.now();
+
+            if (
+                detected.name !== lastGesture &&
+                now - lastSpeak > 1300
+            ) {
+                speak(detected.speech);
+                lastGesture = detected.name;
+                lastSpeak = now;
+            }
+
+        } else {
+
+            gestureText.textContent = "Tidak ada tangan";
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            lastGesture = "";
+        }
+    }
+
+    requestAnimationFrame(processFrame);
+}
+
+async function startCamera() {
+
+    try {
+
+        if (!window.isSecureContext) {
+            throw new Error(
+                "Kamera membutuhkan HTTPS atau localhost."
+            );
+        }
+
+        if (!detector) {
+            await loadAI();
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        running = true;
+
+        status.textContent = "● CAMERA ONLINE";
+        status.style.color = "#30df91";
+
+        message.textContent = "Kamera aktif. Tunjukkan tangan!";
+        requestAnimationFrame(processFrame);
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent = "Gagal: " + error.message;
+        status.textContent = "● ERROR";
+        status.style.color = "#ff5555";
+    }
+}
+
+function stopCamera() {
+
+    running = false;
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    video.srcObject = null;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    stage.classList.remove("blur");
+
+    gestureText.textContent = "Belum terdeteksi";
+    effectStatus.textContent = "NORMAL";
+    status.textContent = "● OFFLINE";
+    status.style.color = "#8292aa";
+
+    lastGesture = "";
+    lastFrame = -1;
+
+    speechSynthesis.cancel();
+
+    message.textContent = "Kamera dihentikan.";
+}
+
+document.getElementById("startBtn")
+    .addEventListener("click", startCamera);
+
+document.getElementById("stopBtn")
+    .addEventListener("click", stopCamera);
+
+window.addEventListener("beforeunload", stopCamera);
+
+</script>
+</body>
+</html>
